@@ -1,0 +1,1 @@
+from functions.get_files_info import get_files_infoworking_directory = "calculator"for directory in [".", "pkg", "/bin", "../"]:    result = get_files_info(working_directory, directory)    print(f"Result for {directory} directory:")    print(result)

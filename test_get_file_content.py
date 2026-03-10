@@ -1,0 +1,1 @@
+from functions.get_file_content import get_file_contentworking_directory = "calculator"for file_path in ["main.py", "pkg/calculator.py", "/bin/cat", "pkg/does_not_exist.py"]:    result = get_file_content(working_directory, file_path)    print(f"Result for {file_path} file_path:")    print(result)
