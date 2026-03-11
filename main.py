@@ -3,6 +3,8 @@ import argparse
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from prompts import system_prompt
+from call_function import available_functions, call_function
 
 def main():
     load_dotenv()
@@ -28,9 +30,28 @@ def main():
     response = client.models.generate_content( 
             model=model,
             contents=messages,
+            config=types.GenerateContentConfig(
+                tools=[available_functions],
+                system_instruction=system_prompt, 
+                temperature=0),
         )
+    
+    function_call_result_list = []
     if response.usage_metadata is None:
         raise RuntimeError("Model failed to respond! Please check")
+    if response.function_calls is not None:
+        for function_call in response.function_calls:
+            #print(f"Calling function: {function_call.name}({function_call.args})")
+            function_call_result = call_function(function_call, args.verbose)
+            
+            if function_call_result.parts[0].function_response is None:
+                raise Exception(f"Error: function call {function_call.name}({function_call.args}) failed!")
+            if function_call_result.parts[0].function_response.response is None:
+                raise Exception(f"Error: function call response {function_call.name}({function_call.args}) is None!")
+            function_call_result_list.append(function_call_result.parts[0])
+            if args.verbose:
+                print(f"-> {function_call_result.parts[0].function_response.response}")
+
     if args.verbose:
         print(f"User prompt: {args.user_prompt}")
         print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
